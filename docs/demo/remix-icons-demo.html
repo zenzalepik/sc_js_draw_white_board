@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>js-draw with Remix Icons</title>
+
+	<!-- Remix Icon CSS -->
+	<link href="https://cdn.jsdelivr.net/npm/remixicon@4.0.0/fonts/remixicon.css" rel="stylesheet">
+
+	<!-- js-draw -->
+	<script src="https://cdn.jsdelivr.net/npm/js-draw@1.0.0/dist/bundle.js"></script>
+
+	<style>
+		body {
+			margin: 0;
+			padding: 0;
+			font-family: Arial, sans-serif;
+		}
+
+		#editor-container {
+			width: 100vw;
+			height: 100vh;
+		}
+
+		/* Customize toolbar icons to use Remix Icons */
+		.toolbar-icon i {
+			font-size: 24px;
+		}
+
+		/* Transparent toolbar background */
+		.toolbar-toolContainer,
+		.toolbar-button,
+		[class*="toolbar-"] {
+			background: transparent !important;
+			backdrop-filter: blur(10px);
+		}
+
+		/* Make the main toolbar container transparent with glass effect */
+		.js-draw-toolbar-1,
+		.toolbar-1 {
+			background: rgba(255, 255, 255, 0.1) !important;
+			backdrop-filter: blur(10px);
+			border: 1px solid rgba(255, 255, 255, 0.2);
+			border-radius: 12px;
+			padding: 8px;
+		}
+
+		/* Toolbar buttons with glass effect */
+		.toolbar-button {
+			background: rgba(255, 255, 255, 0.05) !important;
+			border: 1px solid rgba(255, 255, 255, 0.1);
+			border-radius: 8px;
+			transition: all 0.3s ease;
+		}
+
+		.toolbar-button:hover {
+			background: rgba(255, 255, 255, 0.15) !important;
+			border-color: rgba(255, 255, 255, 0.3);
+			transform: translateY(-2px);
+			box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+		}
+
+		/* Selected button state */
+		.toolbar-button.selected,
+		.toolbar-toolContainer.selected {
+			background: rgba(99, 102, 241, 0.3) !important;
+			border-color: rgba(99, 102, 241, 0.5);
+		}
+	</style>
+</head>
+
+<body>
+	<div id="editor-container"></div>
+
+	<script>
+		// Custom Icon Provider using Remix Icons
+		class RemixIconProvider extends jsdraw.IconProvider {
+			makeIconFromRemixClass(iconClass) {
+				const container = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+				container.setAttribute('viewBox', '0 0 100 100');
+				container.setAttribute('width', '100');
+				container.setAttribute('height', '100');
+
+				const foreignObject = document.createElementNS('http://www.w3.org/2000/svg', 'foreignObject');
+				foreignObject.setAttribute('width', '100');
+				foreignObject.setAttribute('height', '100');
+				foreignObject.setAttribute('x', '0');
+				foreignObject.setAttribute('y', '0');
+
+				const icon = document.createElement('i');
+				icon.className = iconClass;
+				icon.style.fontSize = '80px';
+				icon.style.color = 'var(--icon-color)';
+				icon.style.display = 'flex';
+				icon.style.alignItems = 'center';
+				icon.style.justifyContent = 'center';
+				icon.style.width = '100%';
+				icon.style.height = '100%';
+
+				foreignObject.appendChild(icon);
+				container.appendChild(foreignObject);
+
+				return container;
+			}
+
+			makeUndoIcon() {
+				return this.makeIconFromRemixClass('ri-arrow-go-back-line');
+			}
+
+			makeRedoIcon() {
+				return this.makeIconFromRemixClass('ri-arrow-go-forward-line');
+			}
+
+			makePenIcon() {
+				return this.makeIconFromRemixClass('ri-brush-line');
+			}
+
+			makeEraserIcon() {
+				return this.makeIconFromRemixClass('ri-eraser-line');
+			}
+
+			makeSelectionIcon() {
+				return this.makeIconFromRemixClass('ri-focus-3-line');
+			}
+
+			makeHandToolIcon() {
+				return this.makeIconFromRemixClass('ri-hand-line');
+			}
+
+			makeTextIcon() {
+				return this.makeIconFromRemixClass('ri-text');
+			}
+
+			makeInsertImageIcon() {
+				return this.makeIconFromRemixClass('ri-image-add-line');
+			}
+
+			makeZoomIcon() {
+				return this.makeIconFromRemixClass('ri-zoom-in-line');
+			}
+
+			makeRotateIcon() {
+				return this.makeIconFromRemixClass('ri-anticlockwise-line');
+			}
+
+			makeDropdownIcon() {
+				return this.makeIconFromRemixClass('ri-arrow-down-s-line');
+			}
+		}
+
+		// Create editor with custom icon provider
+		const container = document.getElementById('editor-container');
+		const editor = new jsdraw.Editor(container, {
+			iconProvider: new RemixIconProvider()
+		});
+
+		// Add toolbar with custom icons
+		const toolbar = editor.addToolbar();
+
+		// Set initial canvas size
+		editor.getRootElement().style.height = '100vh';
+	</script>
+</body>
+
+</html>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>js-draw with 3D Icons</title>
+
+	<!-- js-draw -->
+	<script src="https://cdn.jsdelivr.net/npm/js-draw@1.0.0/dist/bundle.js"></script>
+
+	<style>
+		body {
+			margin: 0;
+			padding: 0;
+			font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+			background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+		}
+
+		#editor-container {
+			width: 100vw;
+			height: 100vh;
+		}
+
+		/* Transparent toolbar background with glassmorphism */
+		.toolbar-toolContainer,
+		.toolbar-button,
+		[class*="toolbar-"] {
+			background: transparent !important;
+			backdrop-filter: blur(10px);
+		}
+
+		/* Main toolbar container with glass effect */
+		.js-draw-toolbar-1,
+		.toolbar-1 {
+			background: rgba(255, 255, 255, 0.15) !important;
+			backdrop-filter: blur(15px);
+			border: 1px solid rgba(255, 255, 255, 0.3);
+			border-radius: 16px;
+			padding: 12px;
+			box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+		}
+
+		/* Toolbar buttons with glass effect */
+		.toolbar-button {
+			background: rgba(255, 255, 255, 0.1) !important;
+			border: 1px solid rgba(255, 255, 255, 0.2);
+			border-radius: 12px;
+			transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+			padding: 8px;
+		}
+
+		.toolbar-button:hover {
+			background: rgba(255, 255, 255, 0.25) !important;
+			border-color: rgba(255, 255, 255, 0.4);
+			transform: translateY(-3px) scale(1.05);
+			box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+		}
+
+		.toolbar-button:active {
+			transform: translateY(-1px) scale(1.02);
+		}
+
+		/* Selected button state */
+		.toolbar-button.selected,
+		.toolbar-toolContainer.selected {
+			background: rgba(102, 126, 234, 0.4) !important;
+			border-color: rgba(102, 126, 234, 0.6);
+			box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+		}
+
+		/* 3D Icon styling */
+		.toolbar-icon img {
+			width: 32px;
+			height: 32px;
+			object-fit: contain;
+			filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+			transition: filter 0.3s ease;
+		}
+
+		.toolbar-button:hover .toolbar-icon img {
+			filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+		}
+	</style>
+</head>
+
+<body>
+	<div id="editor-container"></div>
+
+	<script>
+		// Custom Icon Provider using 3D PNG icons
+		class ThreeDIconProvider extends jsdraw.IconProvider {
+			makeIconFromImage(imagePath) {
+				const container = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+				container.setAttribute('viewBox', '0 0 100 100');
+				container.setAttribute('width', '100');
+				container.setAttribute('height', '100');
+				container.classList.add('toolbar-icon');
+
+				const foreignObject = document.createElementNS('http://www.w3.org/2000/svg', 'foreignObject');
+				foreignObject.setAttribute('width', '100');
+				foreignObject.setAttribute('height', '100');
+				foreignObject.setAttribute('x', '0');
+				foreignObject.setAttribute('y', '0');
+
+				const img = document.createElement('img');
+				img.src = imagePath;
+				img.style.width = '100%';
+				img.style.height = '100%';
+				img.style.objectFit = 'contain';
+
+				foreignObject.appendChild(img);
+				container.appendChild(foreignObject);
+
+				return container;
+			}
+
+			makeUndoIcon() {
+				return this.makeIconFromImage('file:///C:/Users/mzain/.gemini/antigravity/brain/19ec9ead-021c-4035-8c80-f9e500228072/icon_3d_undo_1767046925542.png');
+			}
+
+			makeRedoIcon() {
+				return this.makeIconFromImage('file:///C:/Users/mzain/.gemini/antigravity/brain/19ec9ead-021c-4035-8c80-f9e500228072/icon_3d_redo_1767046946758.png');
+			}
+
+			makePenIcon() {
+				return this.makeIconFromImage('file:///C:/Users/mzain/.gemini/antigravity/brain/19ec9ead-021c-4035-8c80-f9e500228072/icon_3d_pen_1767046835558.png');
+			}
+
+			makeEraserIcon() {
+				return this.makeIconFromImage('file:///C:/Users/mzain/.gemini/antigravity/brain/19ec9ead-021c-4035-8c80-f9e500228072/icon_3d_eraser_1767046853531.png');
+			}
+
+			makeSelectionIcon() {
+				return this.makeIconFromImage('file:///C:/Users/mzain/.gemini/antigravity/brain/19ec9ead-021c-4035-8c80-f9e500228072/icon_3d_selection_1767046870287.png');
+			}
+
+			makeHandToolIcon() {
+				return this.makeIconFromImage('file:///C:/Users/mzain/.gemini/antigravity/brain/19ec9ead-021c-4035-8c80-f9e500228072/icon_3d_hand_1767046888270.png');
+			}
+
+			makeTextIcon() {
+				return this.makeIconFromImage('file:///C:/Users/mzain/.gemini/antigravity/brain/19ec9ead-021c-4035-8c80-f9e500228072/icon_3d_text_1767046906451.png');
+			}
+
+			makeInsertImageIcon() {
+				return this.makeIconFromImage('file:///C:/Users/mzain/.gemini/antigravity/brain/19ec9ead-021c-4035-8c80-f9e500228072/icon_3d_image_1767046962592.png');
+			}
+
+			makeZoomIcon() {
+				// Fallback to default for icons we haven't generated
+				return super.makeZoomIcon();
+			}
+
+			makeRotateIcon() {
+				return super.makeRotateIcon();
+			}
+
+			makeDropdownIcon() {
+				return super.makeDropdownIcon();
+			}
+		}
+
+		// Create editor with custom 3D icon provider
+		const container = document.getElementById('editor-container');
+		const editor = new jsdraw.Editor(container, {
+			iconProvider: new ThreeDIconProvider()
+		});
+
+		// Add toolbar with 3D icons
+		const toolbar = editor.addToolbar();
+
+		// Set initial canvas size
+		editor.getRootElement().style.height = '100vh';
+	</script>
+</body>
+
+</html>
